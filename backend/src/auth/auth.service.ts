@@ -40,13 +40,18 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       name: user.name,
+      tokenVersion: user.tokenVersion,
     };
     return {
       accessToken: this.jwtService.sign(payload),
     };
   }
 
-  async validateUser(userId: string): Promise<User> {
+  async validateUser(userId: string): Promise<User | null> {
     return this.usersService.findById(userId);
+  }
+
+  async invalidateAllSessions(): Promise<void> {
+    return this.usersService.invalidateAllSessions();
   }
 }

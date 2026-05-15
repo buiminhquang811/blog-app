@@ -35,14 +35,14 @@ export class UsersService {
     return this.usersRepository.save(user);
   }
 
-  async findByEmail(email: string): Promise<User> {
+  async findByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { email },
       select: ['id', 'email', 'name', 'password', 'role', 'createdAt', 'updatedAt'],
     });
   }
 
-  async findById(id: string): Promise<User> {
+  async findById(id: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { id },
       relations: ['posts'],
@@ -51,5 +51,11 @@ export class UsersService {
 
   async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
     return bcrypt.compare(plainPassword, hashedPassword);
+  }
+
+  async invalidateAllSessions(): Promise<void> {
+    await this.usersRepository.query(
+      `UPDATE users SET "tokenVersion" = "tokenVersion" + 1`,
+    );
   }
 }

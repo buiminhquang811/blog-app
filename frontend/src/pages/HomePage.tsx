@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import axios from 'axios'
+import axios from '../api/axiosInstance'
 
 interface Post {
   id: string
@@ -24,7 +24,8 @@ export default function HomePage() {
   const fetchPosts = async () => {
     try {
       const response = await axios.get('/posts')
-      setPosts(response.data)
+      const data = response.data
+      setPosts(Array.isArray(data) ? data : data.posts ?? data.data ?? [])
     } catch (err) {
       setError('Failed to fetch posts')
       console.error(err)
