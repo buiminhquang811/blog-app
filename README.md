@@ -40,9 +40,23 @@ docker-compose up --build
 ```
 
 Ứng dụng sẽ chạy tại:
-- Frontend: http://localhost:3001
+- Frontend: http://localhost
 - Backend API: http://localhost:3000
 - PostgreSQL: localhost:5432
+
+Nếu muốn đổi port khi chạy local, tạo file `.env` ở thư mục gốc:
+
+```env
+FRONTEND_PORT=3001
+BACKEND_PORT=3000
+POSTGRES_PORT=5432
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=blog_db
+JWT_SECRET=your_jwt_secret_key
+JWT_EXPIRATION=24h
+NODE_ENV=development
+```
 
 ### Manual Setup
 
@@ -77,8 +91,8 @@ docker run -d -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16-alpine
 ## API Endpoints
 
 ### Auth
-- `POST /auth/register` - Đăng ký user mới
-- `POST /auth/login` - Đăng nhập
+- `POST /api/auth/register` - Đăng ký user mới
+- `POST /api/auth/login` - Đăng nhập
 
 ### Posts
 - `GET /posts` - Lấy tất cả published posts
@@ -123,6 +137,41 @@ JWT_EXPIRATION=24h
 PORT=3000
 NODE_ENV=development
 ```
+
+## Domain With Nginx
+
+File [frontend/nginx.conf](d:/projects/study/blog-app/frontend/nginx.conf) hiện tại đã đủ để chạy một domain HTTP:
+
+- `http://your-domain.com/` cho frontend
+- `http://your-domain.com/api/...` cho backend
+
+Chỉ cần:
+
+1. Trỏ DNS `A record` của domain về IP server.
+2. Chạy Docker Compose với `FRONTEND_PORT=80`.
+3. Truy cập domain là Nginx sẽ serve frontend và proxy `/api` vào backend.
+
+Ví dụ file `.env` trên server:
+
+```env
+FRONTEND_PORT=80
+BACKEND_PORT=3000
+POSTGRES_PORT=5432
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=change-me
+POSTGRES_DB=blog_db
+JWT_SECRET=change-this-in-production
+JWT_EXPIRATION=24h
+NODE_ENV=production
+```
+
+Chạy ứng dụng:
+
+```bash
+docker compose up --build -d
+```
+
+Lưu ý: cấu hình hiện tại vẫn public `backend` và `postgres`. Nếu bạn muốn khóa hai cổng này lại cho production, mình có thể chỉnh tiếp ngay trong cùng file `docker-compose.yml`.
 
 ## Features
 
